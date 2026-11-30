@@ -1,15 +1,64 @@
-
 <script setup>
-import { onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { supabase } from '../services/supabase'
+
+const route = useRoute()
 
 const menuOpen = ref(false)
 const usuario = ref(null)
+const perfil = ref(null)
+const cargandoPerfil = ref(false)
 
 let suscripcionAuth = null
+let solicitudPerfil = 0
+
+const nombreUsuario = computed(() => {
+  const nombreCompleto = [perfil.value?.nombre, perfil.value?.apellido]
+    .filter(Boolean)
+    .join(' ')
+    .trim()
+
+  return nombreCompleto || 'Sesión iniciada'
+})
 
 function closeMenu() {
   menuOpen.value = false
+}
+
+async function cargarPerfil(usuarioId) {
+  if (!usuarioId) {
+    perfil.value = null
+    return
+  }
+
+  const solicitudActual = ++solicitudPerfil
+  cargandoPerfil.value = true
+
+  try {
+    const { data, error } = await supabase
+      .from('perfiles')
+      .select('nombre, apellido, tipo_integrante')
+      .eq('id', usuarioId)
+      .maybeSingle()
+
+    if (error) throw error
+
+    // Evita que una consulta anterior reemplace el perfil de otra sesión.
+    if (solicitudActual === solicitudPerfil) {
+      perfil.value = data
+    }
+  } catch (error) {
+    console.error('Error al consultar el perfil:', error)
+
+    if (solicitudActual === solicitudPerfil) {
+      perfil.value = null
+    }
+  } finally {
+    if (solicitudActual === solicitudPerfil) {
+      cargandoPerfil.value = false
+    }
+  }
 }
 
 async function cerrarSesion() {
@@ -23,17 +72,50 @@ async function cerrarSesion() {
   closeMenu()
 }
 
+// Después del inicio de sesión, LoginView guarda el perfil antes de navegar.
+// Este observador lo consulta al llegar a la siguiente pantalla.
+watch(
+  () => route.fullPath,
+  () => {
+    if (usuario.value && !perfil.value) {
+      cargarPerfil(usuario.value.id)
+    }
+  },
+)
+
 onMounted(async () => {
-  const { data } = await supabase.auth.getSession()
+  const { data, error } = await supabase.auth.getSession()
+
+  if (error) {
+    console.error('Error al recuperar la sesión:', error)
+  }
+
   usuario.value = data.session?.user ?? null
 
   const { data: authData } = supabase.auth.onAuthStateChange(
     (_evento, session) => {
-      usuario.value = session?.user ?? null
+      const usuarioAnteriorId = usuario.value?.id
+      const nuevoUsuario = session?.user ?? null
+
+      usuario.value = nuevoUsuario
+
+      if (!nuevoUsuario) {
+        solicitudPerfil++
+        perfil.value = null
+        cargandoPerfil.value = false
+      } else if (usuarioAnteriorId && usuarioAnteriorId !== nuevoUsuario.id) {
+        solicitudPerfil++
+        perfil.value = null
+        cargandoPerfil.value = false
+      }
     },
   )
 
   suscripcionAuth = authData.subscription
+
+  if (usuario.value) {
+    await cargarPerfil(usuario.value.id)
+  }
 })
 
 onUnmounted(() => {
@@ -116,7 +198,18 @@ onUnmounted(() => {
           </template>
 
           <template v-else>
-            <span class="nav-login">Sesión iniciada</span>
+            <span
+              class="nav-login"
+              :title="perfil?.tipo_integrante ? `Tipo de integrante: ${perfil.tipo_integrante}` : 'Perfil de usuario'"
+            >
+              {{ nombreUsuario }}
+              <span v-if="perfil?.tipo_integrante">
+                · {{ perfil.tipo_integrante }}
+              </span>
+              <span v-else-if="cargandoPerfil">
+                · Cargando perfil…
+              </span>
+            </span>
 
             <button
               type="button"

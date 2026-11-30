@@ -200,28 +200,25 @@ async function enviarFormulario() {
   errores.value = []
   mensaje.value = ''
 
-  errores.value = [
-    !formulario.nombre.trim() && 'Ingresá el nombre del objeto.',
-    !formulario.especialidad && 'Seleccioná una especialidad.',
-    !formulario.sector.trim() && 'Completá el sector.',
-    !formulario.estante.trim() && 'Completá el estante.',
-    !formulario.armario.trim() && 'Completá el armario.',
-  ].filter(Boolean)
+errores.value = [
+  !formulario.nombre.trim() && 'Ingresá el nombre del objeto.',
+  !formulario.especialidad && 'Seleccioná una especialidad.',
+].filter(Boolean)
 
   if (errores.value.length) return
 
   guardando.value = true
 
-  const datosObjeto = {
-    nombre: formulario.nombre.trim(),
-    descripcion: formulario.descripcion.trim() || null,
-    especialidad: formulario.especialidad,
-    sector: formulario.sector.trim(),
-    estante: formulario.estante.trim(),
-    armario: formulario.armario.trim(),
-    cajon: formulario.cajon.trim() || null,
-    observaciones: formulario.observaciones.trim() || null,
-  }
+const datosObjeto = {
+  nombre: formulario.nombre.trim(),
+  descripcion: formulario.descripcion.trim() || null,
+  especialidad: formulario.especialidad,
+  sector: formulario.sector.trim() || null,
+  estante: formulario.estante.trim() || null,
+  armario: formulario.armario.trim() || null,
+  cajon: formulario.cajon.trim() || null,
+  observaciones: formulario.observaciones.trim() || null,
+}
 
   let fotografiaNueva = null
 
@@ -341,6 +338,7 @@ async function enviarFormulario() {
 }
 </script>
 
+
 <template>
   <section class="form-page page-width" aria-labelledby="object-form-title">
     <div class="breadcrumb">
@@ -422,8 +420,6 @@ async function enviarFormulario() {
               <option value="" disabled>Seleccioná una especialidad</option>
               <option>Mecánica</option>
               <option>Electricidad</option>
-              <option>Informática</option>
-              <option>Construcciones</option>
               <option>Otros</option>
             </select>
           </div>
@@ -446,12 +442,11 @@ async function enviarFormulario() {
         <div class="form-grid">
           <div class="form-field">
             <label for="object-sector">
-              Sector <span aria-hidden="true">*</span>
+              Sector <span class="field-hint">(opcional)</span>
             </label>
             <input
               id="object-sector"
               v-model.trim="formulario.sector"
-              required
               placeholder="Sector"
               :disabled="guardando"
             />
@@ -459,12 +454,11 @@ async function enviarFormulario() {
 
           <div class="form-field">
             <label for="object-shelf">
-              Estante <span aria-hidden="true">*</span>
+              Estante <span class="field-hint">(opcional)</span>
             </label>
             <input
               id="object-shelf"
               v-model.trim="formulario.estante"
-              required
               placeholder="Estante"
               :disabled="guardando"
             />
@@ -472,12 +466,11 @@ async function enviarFormulario() {
 
           <div class="form-field">
             <label for="object-cabinet">
-              Armario <span aria-hidden="true">*</span>
+              Armario <span class="field-hint">(opcional)</span>
             </label>
             <input
               id="object-cabinet"
               v-model.trim="formulario.armario"
-              required
               placeholder="Armario"
               :disabled="guardando"
             />
@@ -576,7 +569,7 @@ async function enviarFormulario() {
 
         <div class="aside-step">
           <span class="aside-step-number">2</span>
-          <p><strong>Ubicalo</strong> indicando sector, estante y armario.</p>
+          <p><strong>Ubicalo</strong> indicando sector, estante y armario si disponés de esos datos.</p>
         </div>
 
         <div class="aside-step">
@@ -599,3 +592,4 @@ async function enviarFormulario() {
     </div>
   </section>
 </template>
+
