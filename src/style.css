@@ -2358,3 +2358,43 @@ body,
     grid-template-columns: 1fr;
   }
 }
+
+/* Mensajes generales del sistema */
+.estado-mensaje {
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  border: 1px solid #e5dbbf;
+  border-radius: 4px;
+  background: #faf7ed;
+  color: #675a37;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.estado-mensaje h2 {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.estado-mensaje p {
+  margin: 0;
+}
+
+.estado-mensaje-info {
+  border-color: #e5dbbf;
+  background: #faf7ed;
+  color: #675a37;
+}
+
+.estado-mensaje-error {
+  border-color: #e8c9c9;
+  background: #fbf1f1;
+  color: #8a3535;
+}
+
+.estado-mensaje-success {
+  border-color: #cbdccf;
+  background: #f1f7f2;
+  color: #356344;
+}

@@ -22,7 +22,7 @@ defineProps({
     class="estado-mensaje"
     :class="`estado-mensaje-${tipo}`"
     :role="tipo === 'error' ? 'alert' : 'status'"
-    aria-live="polite"
+    :aria-live="tipo === 'error' ? 'assertive' : 'polite'"
   >
     <h2>{{ titulo }}</h2>
     <p v-if="mensaje">{{ mensaje }}</p>

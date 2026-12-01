@@ -17,7 +17,16 @@ CREATE TABLE public.objetos (
     cajon TEXT,
     observaciones TEXT,
     imagen_url TEXT,
-    creado_en TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW()
+    creado_en TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+
+    CONSTRAINT objetos_especialidad_check
+        CHECK (
+            especialidad IN (
+                'Mecánica',
+                'Electricidad',
+                'Otros'
+            )
+        )
 );
 
 -- Tabla de perfiles de usuarios
